@@ -54,6 +54,9 @@ if(APPLE AND MACOS_APP_BUNDLE)
   ExternalProject_Add(sdl3
     URL https://github.com/libsdl-org/SDL/releases/download/release-${SDL3_VERSION}/SDL3-${SDL3_VERSION}.tar.gz
     URL_HASH SHA256=f3bb06f55bed9557227a700af2ea62e49497ebdf58037732a731a5fb3ef8581f
+    # SDL takes any path starting with its source dir as a source file, so
+    # the default src/sdl3 and src/sdl3-build fail with newer cmake
+    SOURCE_DIR ${CMAKE_CURRENT_BINARY_DIR}/sdl3-src
     INSTALL_DIR ${SDL3_PREFIX}
     CMAKE_ARGS
       -DCMAKE_BUILD_TYPE=Release
