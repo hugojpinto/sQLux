@@ -137,6 +137,10 @@ The bundle is ad-hoc signed. To sign for distribution, add
 configure step, then notarize the app. The CRT shader (`SHADER` in
 `sqlux.ini`) is built in and uses Metal.
 
+The macOS download in the releases is this app. It is not notarized, so
+macOS refuses to open it the first time. Allow it in System Settings, Privacy
+& Security, with "Open Anyway", after which it opens normally.
+
 ## Building MinGW on Linux
 
 Instructions based on debian/ubuntu distro, for other distros you will have to modify as appropriate

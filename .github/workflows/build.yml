@@ -116,7 +116,7 @@ jobs:
               os: macos,
               image: macos-latest,
               pkg: brew,
-              arch: aarch64,
+              arch: universal,
               shell: bash,
             }
           - {
@@ -165,14 +165,29 @@ jobs:
       - name: Install Dependencies - brew
         if: ${{ matrix.pkg == 'brew' }}
         run: |
-          brew install sdl3
+          brew install ninja
+      - name: Build sQLux.app
+        if: ${{ matrix.os == 'macos' }}
+        run: |
+          make macos
       - name: Configure with cmake
+        if: ${{ matrix.os != 'macos' }}
         run: |
           cmake -B build/ -DCMAKE_BUILD_TYPE=Release
       - name: Build with cmake
+        if: ${{ matrix.os != 'macos' }}
         run: |
           cmake --build build/ --parallel 4
+      - name: Create Artifact - macOS
+        if: ${{ matrix.os == 'macos' }}
+        run: |
+          mkdir  sqlux-${{ matrix.arch }}-${{ matrix.os }}-${{ env.RELEASE_NAME }}/
+          cp -R  build-macos/sQLux.app  sqlux-${{ matrix.arch }}-${{ matrix.os }}-${{ env.RELEASE_NAME }}/
+          ditto -c -k --keepParent \
+                 sqlux-${{ matrix.arch }}-${{ matrix.os }}-${{ env.RELEASE_NAME }} \
+                 sqlux-${{ matrix.arch }}-${{ matrix.os }}-${{ env.RELEASE_NAME }}.zip
       - name: Create Artifact
+        if: ${{ matrix.os != 'macos' }}
         run: |
           mkdir  sqlux-${{ matrix.arch }}-${{ matrix.os }}-${{ env.RELEASE_NAME }}/
           cp -v  examples/sqlux.ini     sqlux-${{ matrix.arch }}-${{ matrix.os }}-${{ env.RELEASE_NAME }}/
